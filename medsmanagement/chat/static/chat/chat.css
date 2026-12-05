@@ -308,9 +308,7 @@ body.body--chat {
   }
 }
 
-/* Developer tools page: the Clear / Reload panel (#11) had dark colours written
-   into it. These rules restyle it to match the light theme; the page's own
-   template and stylesheet are not changed. "html body" outranks their rules. */
+
 html body .kb-maintenance {
   background: var(--surface);
   color: var(--ink);
