@@ -1,50 +1,6 @@
-/* MediGuide site theme: calm and light. Warm off-white surfaces, forest green as the
-   accent, blush only for small touches and gentle notices. Large, high-contrast text.
-   Loaded LAST by home/base.html; it overrides colour variables and a few shared styles
-   without editing anyone else's stylesheet. Delete the <link> line to undo it.
-   Font: Atkinson Hyperlegible (already loaded by the site), designed by the
-   Braille Institute for readers with low vision. */
-
-:root,
-:root:not(.x) {
-  color-scheme: light;
-
-  --page-bg: #f7f5f1;     /* warm off-white page */
-  --bg: #f7f5f1;
-  --surface: #ffffff;     /* cards, chat bubbles, inputs */
-  --ink: #222a27;         /* body text, about 14:1 on white */
-  --muted: #55605b;       /* secondary text, about 6:1 on the page */
-  --line: #e2ddd5;        /* borders */
-  --primary: #2f6a4f;     /* forest green accent: buttons, links (6.3:1 with white) */
-  --primary-ink: #ffffff;
-  --primary-hover: #25573f;
-  --green-tint: #eaf2ed;  /* current menu item */
-  --blush: #e8b9c1;
-  --focus: #d99a00;       /* gold focus ring: easy to see, not mistaken for an error */
-
-  --warn-bg: #fbf0f1;     /* blush: off-topic replies and notices */
-  --warn-ink: #84323f;
-  --warn-line: #eec7ce;
-  --ok-bg: #eaf3ee;
-  --ok-ink: #1f5a3c;
-  --ok-line: #a9d3bb;
-  --bad-bg: #fcecee;
-  --bad-ink: #8c1f33;
-  --bad-line: #e8a8b3;
+:root {
 
   --edge-width: max(0px, calc((100vw - 50rem) / 2));
-}
-
-/* Stay light even when the computer uses dark mode (the older stylesheets switch). */
-@media (prefers-color-scheme: dark) {
-  :root, :root:not(.x) {
-    color-scheme: light;
-    --page-bg: #f7f5f1; --bg: #f7f5f1; --surface: #ffffff; --ink: #222a27; --muted: #55605b;
-    --line: #e2ddd5; --primary: #2f6a4f; --primary-ink: #ffffff; --focus: #d99a00;
-    --warn-bg: #fbf0f1; --warn-ink: #84323f; --warn-line: #eec7ce;
-    --ok-bg: #eaf3ee; --ok-ink: #1f5a3c; --ok-line: #a9d3bb;
-    --bad-bg: #fcecee; --bad-ink: #8c1f33; --bad-line: #e8a8b3;
-  }
 }
 
 /* ---------- Readable text ---------- */

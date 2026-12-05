@@ -219,7 +219,7 @@ textarea:focus-visible, button:focus-visible {
 
 /* ------------------------------------------------------------------
    Chat page inside the shared site layout (home/base.html), with a
-   soft health-themed pattern (pills, hearts, bandages) around the edges.
+   soft emoji pattern around the edges (the pattern itself is in theme.css).
    The conversation column stays a plain, solid background so text is
    as easy to read as before; the pattern only shows in the margins.
    ------------------------------------------------------------------ */
@@ -229,7 +229,6 @@ body.body--chat {
   height: 100vh;
   height: 100dvh;
 }
-
 .body--chat .site-nav { flex: none; }
 
 .page.page--chat {
@@ -263,9 +262,66 @@ body.body--chat {
   }
 }
 
-
-
 /* High-contrast preference: drop the decoration entirely. */
 @media (prefers-contrast: more), (forced-colors: active) {
   .chat__badges { display: none; }
 }
+
+/* ------------------------------------------------------------------
+   Site colours: light theme, warm off-white with a forest-green accent
+   and blush touches. Defined here (not only in theme.css) because every
+   page loads chat.css, including the developer pages that have their own
+   layout, so the whole site stays light, even when the computer uses
+   dark mode. ":root:not(.x)" outranks the dark-mode blocks above and in
+   other stylesheets.
+   ------------------------------------------------------------------ */
+:root,
+:root:not(.x) {
+  color-scheme: light;
+  --page-bg: #f7f5f1;     /* warm off-white page */
+  --bg: #f7f5f1;
+  --surface: #ffffff;     /* cards, chat bubbles, inputs */
+  --ink: #222a27;         /* body text, about 14:1 on white */
+  --muted: #55605b;       /* secondary text, about 6:1 on the page */
+  --line: #e2ddd5;
+  --primary: #2f6a4f;     /* forest green accent (6.3:1 with white) */
+  --primary-ink: #ffffff;
+  --primary-hover: #25573f;
+  --green-tint: #eaf2ed;
+  --blush: #e8b9c1;
+  --focus: #d99a00;       /* gold focus ring: visible, not mistaken for an error */
+  --warn-bg: #fbf0f1; --warn-ink: #84323f; --warn-line: #eec7ce;
+  --ok-bg: #eaf3ee;   --ok-ink: #1f5a3c;   --ok-line: #a9d3bb;
+  --bad-bg: #fcecee;  --bad-ink: #8c1f33;  --bad-line: #e8a8b3;
+  --err-bg: #fcecee;  --err-ink: #8c1f33;  --err-line: #e8a8b3;
+}
+@media (prefers-color-scheme: dark) {
+  :root, :root:not(.x) {
+    color-scheme: light;
+    --page-bg: #f7f5f1; --bg: #f7f5f1; --surface: #ffffff; --ink: #222a27; --muted: #55605b;
+    --line: #e2ddd5; --primary: #2f6a4f; --primary-ink: #ffffff; --primary-hover: #25573f;
+    --green-tint: #eaf2ed; --blush: #e8b9c1; --focus: #d99a00;
+    --warn-bg: #fbf0f1; --warn-ink: #84323f; --warn-line: #eec7ce;
+    --ok-bg: #eaf3ee;   --ok-ink: #1f5a3c;   --ok-line: #a9d3bb;
+    --bad-bg: #fcecee;  --bad-ink: #8c1f33;  --bad-line: #e8a8b3;
+    --err-bg: #fcecee;  --err-ink: #8c1f33;  --err-line: #e8a8b3;
+  }
+}
+
+/* Developer tools page: the Clear / Reload panel (#11) had dark colours written
+   into it. These rules restyle it to match the light theme; the page's own
+   template and stylesheet are not changed. "html body" outranks their rules. */
+html body .kb-maintenance {
+  background: var(--surface);
+  color: var(--ink);
+  border: 2px solid var(--line);
+  border-radius: .9rem;
+}
+html body .kb-maintenance__stat {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+html body .kb-clear  { background: var(--bad-ink); color: #ffffff; }
+html body .kb-reload { background: var(--primary); color: var(--primary-ink); }
+html body .kb-maintenance__warning { color: var(--warn-ink); }
