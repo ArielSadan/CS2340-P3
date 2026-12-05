@@ -1,575 +1,198 @@
-
-{% load static %}
+{% extends "home/base.html" %}
 {% comment %}
-  Story #6: Developer page for knowledge ingestion.
-  Story #11: Administrator controls to clear and reload knowledge.
-  Reuses chat/chat.css to match the chat page.
+  Story #9: accuracy test results. Uses the site layout (home/base.html) for the
+  menu, Staff tools bar and theme; the styles below only apply inside .eval.
 {% endcomment %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Developer · Knowledge base</title>
+{% block title %}Accuracy tests{% endblock %}
+{% block page_class %}page--wide{% endblock %}
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
-
-  <link rel="stylesheet" href="{% static 'chat/chat.css' %}">
-  <link rel="stylesheet" href="{% static 'knowledge/developer.css' %}?v=4">
-
-  <style>
-    /* P3-11: Knowledge base maintenance controls */
-
-    .kb-maintenance {
-      background: #1c252e;
-      color: #f3f6fa;
-      border: 1px solid #465665;
-      border-radius: 12px;
-      padding: 24px;
-      margin: 24px 0;
+{% block head %}
+<style>
+    .eval .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+        gap: 1rem;
+        margin: 1rem 0;
     }
-
-    .kb-maintenance h3 {
-      margin-top: 0;
+    .eval .stat {
+        background: var(--surface);
+        border: 2px solid var(--line);
+        padding: 1.1rem 1.25rem;
+        border-radius: .9rem;
+        color: var(--muted);
     }
-
-    .kb-maintenance__stats {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
-      margin: 20px 0;
+    .eval .stat strong {
+        font-size: 1.75rem;
+        display: block;
+        margin-top: .4rem;
+        color: var(--ink);
     }
-
-    .kb-maintenance__stat {
-      background: #283643;
-      border: 1px solid #465665;
-      border-radius: 8px;
-      padding: 14px 20px;
-      min-width: 150px;
+    .eval .card { margin: 1.25rem 0; }
+    .eval table { width: 100%; border-collapse: collapse; }
+    .eval th, .eval td {
+        padding: .75rem;
+        text-align: left;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
     }
-
-    .kb-maintenance__stat strong {
-      display: block;
-      font-size: 26px;
-      margin-top: 5px;
-    }
-
-    .kb-maintenance__actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      margin-top: 20px;
-    }
-
-    .kb-maintenance__actions form {
-      margin: 0;
-    }
-
-    .kb-maintenance__actions button {
-      border: none;
-      border-radius: 8px;
-      padding: 12px 20px;
-      font-family: inherit;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .kb-clear {
-      background: #b83a3a;
-      color: white;
-    }
-
-    .kb-reload {
-      background: #69a8ea;
-      color: #102334;
-    }
-
-    .kb-maintenance__actions button:hover {
-      filter: brightness(1.08);
-    }
-
-    .kb-maintenance__actions button:disabled {
-      opacity: 0.6;
-      cursor: wait;
-    }
-
-    .kb-maintenance__warning {
-      color: #ffcb8a;
-      margin-top: 18px;
-      font-size: 14px;
-    }
-  </style>
-</head>
-
-<body>
-  <main class="dev">
-
-    <!-- PAGE HEADER -->
-
-    <header class="dev__header">
-      <h1>Knowledge base</h1>
-
-      <p>
-        Add files, web pages or text for the chatbot to answer from.
-        Each item opens on a review form so you can check it
-        before it's added.
-
-        <a href="{% url 'chat:page' %}">Open the chat</a>
-      </p>
-    </header>
-
-
-    <!-- SUCCESS AND ERROR MESSAGES -->
-
-    {% if messages %}
-    <section aria-live="polite">
-      {% for message in messages %}
-        <p class="badge dev__message badge--{% if message.level_tag == 'success' %}added{% elif message.level_tag == 'warning' or message.level_tag == 'error' %}error{% else %}skipped{% endif %}">
-          {{ message }}
-        </p>
-      {% endfor %}
-    </section>
-    {% endif %}
-
-
-    <!-- INGESTION RESULTS -->
-
-    {% if results %}
-    <section aria-labelledby="results-title">
-      <h2 id="results-title">Results</h2>
-
-      <div class="dev__table-wrap">
-        <table class="dev__table">
-          <thead>
-            <tr>
-              <th scope="col">Item</th>
-              <th scope="col">Status</th>
-              <th scope="col">Details</th>
-            </tr>
-          </thead>
-
-          <tbody>
-          {% for r in results %}
-            <tr>
-              <td class="dev__item">{{ r.item }}</td>
-
-              <td>
-                <span class="badge badge--{{ r.status }}">
-                  {% if r.status == "added" %}
-                    ✓ Added
-                  {% elif r.status == "replaced" %}
-                    ↻ Replaced
-                  {% elif r.status == "skipped" %}
-                    ⏭ Skipped
-                  {% else %}
-                    ✗ Error
-                  {% endif %}
-                </span>
-              </td>
-
-              <td>
-                {% if r.title and r.status != "error" %}
-                  <strong>{{ r.title }}</strong><br>
-                {% endif %}
-
-                {{ r.message }}
-              </td>
-            </tr>
-          {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </section>
-    {% endif %}
-
-
-    <!-- P3-11: CLEAR AND RELOAD KNOWLEDGE BASE -->
-
-    <section id="kb-maintenance" aria-labelledby="maintenance-title">
-      <h2 id="maintenance-title">Knowledge Base Controls</h2>
-
-      <div class="kb-maintenance">
-        <h3>Manage stored knowledge</h3>
-
-        <p class="dev__hint">
-          Clear or rebuild the chatbot's searchable knowledge base.
-          Original saved documents are preserved so they can
-          be reloaded without uploading them again.
-        </p>
-
-        <div class="kb-maintenance__stats">
-
-          <div class="kb-maintenance__stat">
-            <span>Saved documents</span>
-            <strong>{{ document_count }}</strong>
-          </div>
-
-          <div class="kb-maintenance__stat">
-            <span>Indexed chunks</span>
-            <strong>{{ chunk_count }}</strong>
-          </div>
-
-        </div>
-
-
-        <div class="kb-maintenance__actions">
-
-          <!-- CLEAR KNOWLEDGE BASE -->
-
-          <form
-            method="post"
-            action="{% url 'knowledge:clear' %}"
-            onsubmit="return confirm('Are you sure you want to clear the knowledge base? All searchable chunks and embeddings will be removed. Saved documents will be preserved.');"
-          >
-            {% csrf_token %}
-
-            <button
-              type="submit"
-              class="kb-clear"
-            >
-              Clear Knowledge Base
-            </button>
-          </form>
-
-
-          <!-- RELOAD KNOWLEDGE BASE -->
-
-          <form
-            method="post"
-            action="{% url 'knowledge:reload' %}"
-            onsubmit="return confirm('Reload all saved documents and regenerate their embeddings? This will make Gemini API requests and may take some time.');"
-          >
-            {% csrf_token %}
-
-            <button
-              type="submit"
-              class="kb-reload"
-            >
-              Reload Knowledge Base
-            </button>
-          </form>
-
-        </div>
-
-        <p class="kb-maintenance__warning">
-          Note: Clearing temporarily prevents the chatbot from
-          answering questions using stored documents.
-          Reload the knowledge base to restore retrieval.
-        </p>
-
-      </div>
-    </section>
-
-
-    <!-- UPLOAD DOCUMENTS -->
-
-    <section aria-labelledby="add-title">
-      <h2 id="add-title">Add knowledge</h2>
-
-      <div class="dev__grid">
-
-        <!-- UPLOAD FILES -->
-
-        <form
-          class="dev__card ingest-form"
-          method="post"
-          enctype="multipart/form-data"
-        >
-          {% csrf_token %}
-
-          <input type="hidden" name="action" value="upload">
-
-          <h3>Upload files</h3>
-
-          <p class="dev__hint">
-            {{ allowed_extensions }} ·
-            up to {{ max_mb }} MB each ·
-            up to {{ max_items }} files at once
-          </p>
-
-          <label for="files" class="dev__label">Files</label>
-
-          <input
-            id="files"
-            class="dev__file"
-            type="file"
-            name="files"
-            accept="{{ accept }}"
-            multiple
-            required
-          >
-
-          <button type="submit">Upload and review</button>
-        </form>
-
-
-        <!-- ADD WEB PAGES -->
-
-        <form class="dev__card ingest-form" method="post">
-          {% csrf_token %}
-
-          <input type="hidden" name="action" value="urls">
-
-          <h3>Add web pages</h3>
-
-          <p class="dev__hint">
-            One link per line · up to {{ max_items }} at once.
-            The main article text is used.
-            Pages that need a login can't be added;
-            upload them as files instead.
-          </p>
-
-          <label for="urls" class="dev__label">Links</label>
-
-          <textarea
-            id="urls"
-            class="dev__urls"
-            name="urls"
-            rows="5"
-            required
-            placeholder="https://pmc.ncbi.nlm.nih.gov/articles/…&#10;https://www.nia.nih.gov/health/…"
-          ></textarea>
-
-          <button type="submit">Fetch and review</button>
-        </form>
-
-
-        <!-- PASTE TEXT -->
-
-        <form class="dev__card ingest-form" method="post">
-          {% csrf_token %}
-
-          <input type="hidden" name="action" value="text">
-
-          <h3>Paste text</h3>
-
-          <p class="dev__hint">
-            For text you can't upload as a file.
-            The link is optional and is shown as the citation.
-          </p>
-
-          <label for="text-title" class="dev__label">
-            Title
-          </label>
-
-          <input
-            id="text-title"
-            class="dev__file"
-            type="text"
-            name="title"
-            maxlength="500"
-            required
-          >
-
-          <label for="text-url" class="dev__label">
-            Link (optional)
-          </label>
-
-          <input
-            id="text-url"
-            class="dev__file"
-            type="url"
-            name="source_url"
-            maxlength="2000"
-          >
-
-          <label for="text-body" class="dev__label">
-            Text
-          </label>
-
-          <textarea
-            id="text-body"
-            class="dev__urls"
-            name="text"
-            rows="5"
-            required
-          ></textarea>
-
-          <button type="submit">Review text</button>
-        </form>
-
-      </div>
-    </section>
-
-
-    <!-- CHATBOT RESPONSE STYLES -->
-
-    <section id="prompt-settings" aria-labelledby="prompts-title">
-      <h2 id="prompts-title">Chatbot response styles</h2>
-
-      <p class="dev__hint">
-        Edit a style and save. Changes apply to the next question.
-      </p>
-
-      <div class="dev__grid dev__prompt-grid">
-
-        {% for card in prompt_cards %}
-
-        <form
-          class="dev__card dev__prompt-card"
-          method="post"
-          action="#prompt-settings"
-        >
-          {% csrf_token %}
-
-          <input
-            type="hidden"
-            name="action"
-            value="save_prompt"
-          >
-
-          <input
-            type="hidden"
-            name="style"
-            value="{{ card.code }}"
-          >
-
-          <h3>{{ card.title }}</h3>
-
-          {{ card.form.non_field_errors }}
-
-          {% for field in card.form %}
-
-            <label
-              class="dev__label"
-              for="{{ field.id_for_label }}"
-            >
-              {{ field.label }}
-            </label>
-
-            {{ field.errors }}
-            {{ field }}
-
-            {% if field.help_text %}
-              <p class="dev__hint">
-                {{ field.help_text }}
-              </p>
-            {% endif %}
-
-          {% endfor %}
-
-          <button type="submit">Save</button>
-        </form>
-
+    .eval th { background: var(--bg); }
+    .eval .pass { color: var(--ok-ink); font-weight: 700; }
+    .eval .fail { color: var(--bad-ink); font-weight: 700; }
+    .eval details { margin-top: .6rem; }
+    .eval summary { cursor: pointer; color: var(--primary); font-weight: 700; }
+    .eval .answer { white-space: pre-wrap; line-height: 1.5; }
+    .eval .scroll { overflow-x: auto; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="eval">
+    <h1>RAG Accuracy Evaluation</h1>
+    <p>Golden test set results for the medication chatbot.</p>
+
+    <div class="card">
+        <h2>Previous Evaluation Runs</h2>
+        {% for run in runs %}
+            <p>
+                <a href="{% url 'evaluation:run_detail' run.id %}">
+                    Run #{{ run.id }}
+                </a>
+                — {{ run.created_at|date:"M d, Y H:i" }}
+                — {{ run.accuracy|floatformat:1 }}%
+            </p>
+        {% empty %}
+            <p>No evaluations have been run yet.</p>
+            <p>
+                Once documents and golden questions are ready,
+                run: <code>python manage.py run_evaluation</code>
+            </p>
         {% endfor %}
+    </div>
 
-      </div>
-    </section>
+    {% if selected_run %}
+        <h2>Results — Run #{{ selected_run.id }}</h2>
 
+        <div class="stats">
+            <div class="stat">
+                Passed
+                <strong>
+                    {{ selected_run.passed }}/{{ selected_run.total }}
+                </strong>
+            </div>
 
-    <!-- SAVED KNOWLEDGE DOCUMENTS -->
+            <div class="stat">
+                Accuracy
+                <strong>
+                    {{ selected_run.accuracy|floatformat:1 }}%
+                </strong>
+            </div>
 
-    <section aria-labelledby="docs-title">
+            <div class="stat">
+                Source Hit Rate
+                <strong>
+                    {{ selected_run.source_hit_rate|floatformat:1 }}%
+                </strong>
+            </div>
+        </div>
 
-      <h2 id="docs-title">
-        In the knowledge base
-        ({{ document_count }} document{{ document_count|pluralize }})
-      </h2>
+        <div class="card">
+            <h3>Run Configuration</h3>
+            <p>Model: {{ selected_run.model_name }}</p>
+            <p>Similarity threshold:
+                {{ selected_run.similarity_threshold }}</p>
+            <p>Document chunks:
+                {{ selected_run.dataset_chunks }}</p>
+            <p>Test set hash:
+                <code>{{ selected_run.test_set_hash }}</code></p>
+            <p>Average latency:
+                {{ selected_run.average_latency_ms|floatformat:0 }} ms</p>
+        </div>
 
-      <div class="dev__table-wrap">
-        <table class="dev__table">
+        <div class="card scroll">
+            <h3>Individual Question Results</h3>
 
-          <thead>
-            <tr>
-              <th scope="col">Title</th>
-              <th scope="col">Source</th>
-              <th scope="col">Chunks</th>
-              <th scope="col" class="dev__hide-sm">Updated</th>
-              <th scope="col">Actions</th>
-            </tr>
-          </thead>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Question</th>
+                        <th>Status</th>
+                        <th>Result</th>
+                        <th>Source Hit</th>
+                        <th>Latency</th>
+                    </tr>
+                </thead>
 
-          <tbody>
-            {% for d in documents %}
+                <tbody>
+                {% for result in results %}
+                    <tr>
+                        <td>{{ result.case_id }}</td>
+                        <td>
+                            {{ result.question }}
 
-            <tr>
-              <td>
-                {% if d.source_url %}
-                  <a
-                    href="{{ d.source_url }}"
-                    target="_blank"
-                    rel="noopener"
-                  >
-                    {{ d.title }}
-                  </a>
-                {% else %}
-                  {{ d.title }}
-                {% endif %}
-              </td>
+                            <details>
+                                <summary>View full result</summary>
 
-              <td>
-                {{ d.get_source_type_display }}
+                                <h4>Expected Answer</h4>
+                                <p>{{ result.expected_answer }}</p>
 
-                {% if d.file_name %}
-                  <br>
-                  <small>{{ d.file_name }}</small>
-                {% endif %}
-              </td>
+                                <h4>Required Facts</h4>
+                                <p>{{ result.required_facts }}</p>
 
-              <td>{{ d.chunk_total }}</td>
+                                <h4>Generated Answer</h4>
+                                <p class="answer">
+                                    {{ result.generated_answer }}
+                                </p>
 
-              <td class="dev__hide-sm">
-                {{ d.ingested_at|date:"M j, Y g:i A" }}
-              </td>
+                                <h4>Expected Sources</h4>
+                                <ul>
+                                    {% for source in result.expected_sources %}
+                                        <li>{{ source }}</li>
+                                    {% empty %}
+                                        <li>None — decline case</li>
+                                    {% endfor %}
+                                </ul>
 
-              <td>
-                <a
-                  href="{% url 'chat:document_preview' d.pk %}"
-                  aria-label="Preview {{ d.title }}"
-                >
-                  Preview
-                </a>
-                ·
-                <a
-                  href="{% url 'chat:document_reingest' d.pk %}"
-                  aria-label="Re-ingest {{ d.title }}"
-                >
-                  Re-ingest
-                </a>
-                ·
-                <a
-                  href="{% url 'chat:document_delete' d.pk %}"
-                  aria-label="Delete {{ d.title }}"
-                >
-                  Delete
-                </a>
-              </td>
-            </tr>
+                                <h4>Retrieved Sources</h4>
+                                <ul>
+                                    {% for source in result.retrieved_sources %}
+                                        <li>{{ source.title }}</li>
+                                    {% empty %}
+                                        <li>No sources</li>
+                                    {% endfor %}
+                                </ul>
 
-            {% empty %}
+                                <h4>Scoring Notes</h4>
+                                <p>{{ result.reason }}</p>
+                            </details>
+                        </td>
 
-            <tr>
-              <td colspan="5" class="dev__empty">
-                Nothing added yet.
-              </td>
-            </tr>
+                        <td>{{ result.status }}</td>
 
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </section>
+                        <td>
+                            {% if result.passed %}
+                                <span class="pass">PASS</span>
+                            {% else %}
+                                <span class="fail">FAIL</span>
+                            {% endif %}
+                        </td>
 
-  </main>
+                        <td>
+                            {% if result.expected_status == "off_topic" %}
+                                N/A
+                            {% elif result.source_hit %}
+                                Yes
+                            {% else %}
+                                No
+                            {% endif %}
+                        </td>
 
-
-  <!-- EXISTING INGESTION LOADING BEHAVIOR -->
-
-  <script>
-    // Fetching and embedding can take a while.
-    // Show a loading state for ingestion forms.
-
-    document.querySelectorAll(".ingest-form").forEach(function (form) {
-      form.addEventListener("submit", function () {
-        var button = form.querySelector("button");
-        button.disabled = true;
-        button.textContent = "Working… this can take a minute";
-      });
-    });
-  </script>
-
-</body>
-</html>
+                        <td>{{ result.latency_ms }} ms</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,3 +1,10 @@
+"""Staff tools overview: /manage/
+
+One front door for administrators and developers. It only LINKS to the existing
+pages (knowledge base, usage logs, performance, accuracy tests) and shows a few
+read-only numbers; it does not replace or change any of them. The /manage/<tool>/
+addresses in staff_urls.py redirect to where each page already lives.
+"""
 from django.conf import settings
 from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import PermissionDenied
@@ -12,6 +19,7 @@ from .usage_views import can_view_usage_logs
 
 
 def _latest_evaluation():
+    """Most recent accuracy run, or None. Read-only; tolerant if the app is missing."""
     try:
         from evaluation.models import EvaluationRun
         return EvaluationRun.objects.order_by("-created_at").first()
@@ -20,6 +28,7 @@ def _latest_evaluation():
 
 
 def tools_for(user):
+    """The staff tools this user may open, in the order they are used in a demo."""
     usage = usage_summary() if can_view_usage_logs(user) else None
     run = _latest_evaluation()
     tools = [
@@ -34,7 +43,7 @@ def tools_for(user):
                 ("Documents", Document.objects.count()),
                 ("Searchable chunks", DocumentChunk.objects.count()),
             ],
-            "note": "Opens the developer page, which has its own layout.",
+            "note": "",
             "allowed": user.is_staff,
         },
         {
@@ -75,7 +84,7 @@ def tools_for(user):
             "stats": [
                 ("Last run", f"{run.accuracy:.0f}% of {run.total}" if run else "Not run yet"),
             ],
-            "note": "Opens in its own layout. New runs: python manage.py run_evaluation",
+            "note": "New runs: python manage.py run_evaluation",
             "allowed": user.is_staff,
         },
     ]
