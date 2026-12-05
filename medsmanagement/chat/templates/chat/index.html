@@ -1,77 +1,72 @@
-
+{% extends "home/base.html" %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ask a question</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'chat/chat.css' %}?v=2">
-</head>
-<body>
-  <main class="chat">
-    <header class="chat__header">
-      <h1>Ask a question</h1>
-      <p>I answer questions about {{ topic }}.</p>
-      {% if request.user.is_staff %}
-        <p>
-          <a href="{% url 'knowledge:developer' %}">Developer tools</a>
-          {% if perms.chat.view_usagelog %}
-            · <a href="{% url 'chat:usage' %}">Usage logs</a>
-          {% endif %}
-        </p>
-      {% endif %}
-    </header>
+{% comment %}
+  Story #2: ask natural-language questions. Uses the shared site layout (home/base.html)
+  so the main navigation, including the administrator links, lives in one place.
+{% endcomment %}
+{% block title %}Ask a question{% endblock %}
+{% block body_class %}body--chat{% endblock %}
+{% block page_class %}page--chat{% endblock %}
 
-    <section
-      id="chat-log"
-      class="chat__log"
-      aria-live="polite"
-      aria-label="Conversation"
-      data-define-url="{% url 'chat:define' %}"
-    >
-      <div class="msg msg--bot">
-        <p class="msg__text">Hello! Type your question in the box below and press Send.
+{% block content %}
+<div class="chat">
+  <header class="chat__header">
+    <h1>
+      Ask a question
+      <span class="chat__badges" aria-hidden="true">
+        <svg viewBox="0 0 40 20" width="34" height="17"><rect x="1" y="2" width="38" height="16" rx="8" fill="#9cc3ea" stroke="#5f8fbf" stroke-width="1.5"/><path d="M20 2 H31 A8 8 0 0 1 31 18 H20 Z" fill="#f3a7a0"/></svg>
+        <svg viewBox="-15 -2 30 28" width="20" height="19"><path d="M0 6 C-3 -1 -14 -1 -14 8 C-14 16 -4 21 0 25 C4 21 14 16 14 8 C14 -1 3 -1 0 6 Z" fill="#f6b9c4" stroke="#d9798b" stroke-width="1.5"/></svg>
+        <svg viewBox="0 0 54 20" width="38" height="14"><rect x="1" y="1" width="52" height="18" rx="9" fill="#f2d3ad" stroke="#c99a63" stroke-width="1.5"/><rect x="18" y="4" width="18" height="12" rx="3" fill="#e6bb88"/></svg>
+      </span>
+    </h1>
+    <p>I answer questions about {{ topic }}.</p>
+  </header>
+
+  <section
+    id="chat-log"
+    class="chat__log"
+    aria-live="polite"
+    aria-label="Conversation"
+    data-define-url="{% url 'chat:define' %}"
+  >
+    <div class="msg msg--bot">
+      <p class="msg__text">Hello! Type your question in the box below and press Send.
 For example: “{{ example_question }}”</p>
-      </div>
-    </section>
+    </div>
+  </section>
 
-    <form id="chat-form" class="chat__form" data-api-url="{% url 'chat:api' %}">
-      <label for="chat-input" class="chat__label">Your question</label>
+  <form id="chat-form" class="chat__form" data-api-url="{% url 'chat:api' %}">
+    <label for="chat-input" class="chat__label">Your question</label>
 
-      <div class="chat__row">
-        <textarea
-          id="chat-input"
-          rows="2"
-          maxlength="1000"
-          placeholder="Type your question here"
-          autocomplete="off"
-        ></textarea>
+    <div class="chat__row">
+      <textarea
+        id="chat-input"
+        rows="2"
+        maxlength="1000"
+        placeholder="Type your question here"
+        autocomplete="off"
+      ></textarea>
 
-        <button id="send-btn" type="submit">Send</button>
-      </div>
+      <button id="send-btn" type="submit">Send</button>
+    </div>
 
-      <p class="chat__hint">
-        Press Enter to send. Press Shift + Enter for a new line.
-      </p>
+    <p class="chat__hint">
+      Press Enter to send. Press Shift + Enter for a new line.
+    </p>
 
-      <p class="chat__hint">
-        Highlight a word or short phrase in a chatbot answer
-        to see its definition in everyday language.
-      </p>
+    <p class="chat__hint">
+      Highlight a word or short phrase in a chatbot answer
+      to see its definition in everyday language.
+    </p>
 
-      <p class="chat__hint chat__privacy" id="log-notice">
-        Your questions are saved so we can see how this service is used
-        and improve it. We do not save your name, your account or anything
-        else about you, so please don't type personal details.
-      </p>
-    </form>
-  </main>
+    <p class="chat__hint chat__privacy" id="log-notice">
+      Your questions are saved so we can see how this service is used
+      and improve it. We do not save your name, your account or anything
+      else about you, so please don't type personal details.
+    </p>
+  </form>
+</div>
 
-  <script src="{% static 'chat/chat.js' %}"></script>
-  <script src="{% static 'chat/definitions.js' %}?v=3"></script>
-</body>
-</html>
+<script src="{% static 'chat/chat.js' %}"></script>
+<script src="{% static 'chat/definitions.js' %}?v=3"></script>
+{% endblock %}

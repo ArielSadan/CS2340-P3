@@ -1,0 +1,41 @@
+{% extends "home/base.html" %}
+{% block title %}Staff tools{% endblock %}
+{% block page_class %}page--wide staff-home{% endblock %}
+
+{% block content %}
+<header class="staff-home__header">
+  <h1>Staff tools</h1>
+  <p class="muted">Everything administrators and developers need for the chatbot, in one place.
+    You can also type a short address: <code>/manage/knowledge/</code>, <code>/manage/usage/</code>,
+    <code>/manage/performance/</code> or <code>/manage/accuracy/</code>.</p>
+</header>
+
+<ul class="staff-tools">
+  {% for tool in tools %}
+    <li class="card staff-tool staff-tool--{{ tool.key }}">
+      <p class="staff-tool__stories">{{ tool.stories }}</p>
+      <h2><a href="{{ tool.url }}">{{ tool.title }}</a></h2>
+      <p>{{ tool.description }}</p>
+      {% if tool.stats %}
+        <dl class="staff-tool__stats">
+          {% for label, value in tool.stats %}
+            <div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>
+          {% endfor %}
+        </dl>
+      {% endif %}
+      {% if tool.note %}<p class="muted staff-tool__note">{{ tool.note }}</p>{% endif %}
+      <a class="button button--small" href="{{ tool.url }}">Open {{ tool.title|lower }}</a>
+    </li>
+  {% empty %}
+    <li class="card">Your account can't open any staff tools yet. Ask an administrator for access.</li>
+  {% endfor %}
+</ul>
+
+<section class="card staff-home__more" aria-labelledby="more-title">
+  <h2 id="more-title">Also useful</h2>
+  <ul>
+    <li><a href="{% url 'chat:page' %}">Ask a question</a> — the chatbot as patients see it (stories #1 to #4).</li>
+    {% if show_admin %}<li><a href="{% url 'admin:index' %}">Django admin</a> — documents, users and raw records.</li>{% endif %}
+  </ul>
+</section>
+{% endblock %}

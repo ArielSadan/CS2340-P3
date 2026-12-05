@@ -1,0 +1,44 @@
+/* Staff menu (second row of the site header) and the /manage/ overview page.
+   Uses the colour variables from chat.css and home.css. */
+
+.staff-nav {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem 1rem;
+  margin: .1rem 0 0;
+  padding: .45rem .75rem;
+  border-radius: .6rem;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: .9rem;
+}
+.staff-nav__label { font-weight: 700; color: var(--muted); margin-right: .25rem; }
+.staff-nav a { color: var(--primary); font-weight: 700; }
+.staff-nav a[aria-current="page"] { color: var(--ink); text-decoration-thickness: 3px; }
+
+.page.page--wide.staff-home { max-width: 70rem; }
+.staff-home__header .muted { margin-top: 0; }
+.staff-home code { font-size: .85em; background: var(--surface); padding: 0 .25rem; border-radius: .25rem; }
+
+.staff-tools {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+  gap: 1rem;
+}
+.staff-tool { margin: 0; display: flex; flex-direction: column; gap: .4rem; }
+.staff-tool h2 { margin: 0; }
+.staff-tool h2 a { color: var(--ink); text-decoration: none; }
+.staff-tool h2 a:hover, .staff-tool h2 a:focus-visible { text-decoration: underline; }
+.staff-tool p { margin: 0; }
+.staff-tool__stories { color: var(--primary); font-weight: 700; font-size: .85rem; }
+.staff-tool__stats { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin: .25rem 0; }
+.staff-tool__stats dt { color: var(--muted); font-size: .8rem; }
+.staff-tool__stats dd { margin: 0; font-size: 1.35rem; font-weight: 700; }
+.staff-tool__note { font-size: .85rem; }
+.staff-tool .button { align-self: flex-start; margin-top: auto; }
+.staff-home__more ul { margin: 0; padding-left: 1.2rem; }

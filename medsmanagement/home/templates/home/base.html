@@ -8,10 +8,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'chat/chat.css' %}">
+  <link rel="stylesheet" href="{% static 'chat/chat.css' %}?v=3">
   <link rel="stylesheet" href="{% static 'home/home.css' %}">
+  <link rel="stylesheet" href="{% static 'chat/staff.css' %}">
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
   {% block nav %}
   <header class="site-nav">
     <a class="site-nav__brand" href="{% url 'home:hub' %}">MediGuide</a>
@@ -23,15 +24,6 @@
         <a href="{% url 'home:share' %}">Caregiver</a>
          <a href="{% url 'home:settings' %}">Settings</a>
 
-        {% if user.is_staff and perms.chat.view_usagelog %}
-          <a href="{% url 'chat:usage' %}">Usage logs</a>
-        {% endif %}
-
-        {% if user.is_staff and perms.chat.view_querylog %}
-          <a href="{% url 'admin:chat_querylog_changelist' %}">
-            Performance
-          </a>
-        {% endif %}
 
         <form method="post" action="{% url 'home:logout' %}">
           {% csrf_token %}
@@ -42,6 +34,21 @@
         <a href="{% url 'home:login' %}">Log in</a>
       {% endif %}
     </nav>
+    {% if user.is_authenticated and user.is_staff %}
+      {% url 'staff:home' as staff_home_url %}{% url 'chat:usage' as usage_url %}
+      <nav class="staff-nav" aria-label="Staff tools">
+        <span class="staff-nav__label">Staff tools:</span>
+        <a href="{{ staff_home_url }}"{% if request.path == staff_home_url %} aria-current="page"{% endif %}>Overview</a>
+        <a href="{% url 'knowledge:developer' %}">Developer tools</a>
+        {% if perms.chat.view_usagelog %}
+          <a href="{{ usage_url }}"{% if request.path == usage_url %} aria-current="page"{% endif %}>Usage logs</a>
+        {% endif %}
+        {% if perms.chat.view_querylog %}
+          <a href="{% url 'admin:chat_querylog_changelist' %}">Performance</a>
+        {% endif %}
+        <a href="{% url 'evaluation:dashboard' %}">Accuracy tests</a>
+      </nav>
+    {% endif %}
   </header>
   {% endblock %}
 
