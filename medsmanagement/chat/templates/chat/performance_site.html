@@ -1,0 +1,113 @@
+{% extends "home/base.html" %}
+{% load static %}
+{% comment %}
+  Story #10: monitor system performance (latency, failures) on the website.
+  Numbers come from chat/services/performance.py. The admin version of this view
+  is still at /admin/chat/querylog/.
+{% endcomment %}
+{% block title %}Chatbot performance{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'chat/usage.css' %}?v=4">{% endblock %}
+{% block page_class %}page--wide usage perf{% endblock %}
+
+{% block content %}
+<header class="usage__header">
+  <h1>Chatbot performance</h1>
+  <p class="muted">Is the chatbot answering quickly and reliably? Target: at least {{ perf.target_pct }}% of answers within
+    {{ perf.threshold_s|floatformat:"-1" }} seconds, and no more than {{ perf.max_failure_pct }}% failures.</p>
+</header>
+
+<nav class="perf-windows" aria-label="Time period">
+  {% for key, name in perf.windows %}
+    <a class="button button--small{% if key != perf.window %} button--secondary{% endif %}" href="?hours={{ key }}"{% if key == perf.window %} aria-current="page"{% endif %}>{{ name }}</a>
+  {% endfor %}
+</nav>
+
+{% with m=perf.metrics %}
+<section class="card perf-status perf-status--{{ perf.status }}" role="status">
+  {% if perf.status == "ok" %}
+    <h2>✓ Meeting the response-time target</h2>
+    <p>{{ m.within_target_pct|floatformat:1 }}% of answers came back within {{ perf.threshold_s|floatformat:"-1" }} seconds, and {{ m.failure_pct|floatformat:1 }}% failed ({{ perf.window_label|lower }}).</p>
+  {% elif perf.status == "attention" %}
+    <h2>Needs attention</h2>
+    <p>{{ m.within_target_pct|floatformat:1 }}% of answers came back within {{ perf.threshold_s|floatformat:"-1" }} seconds (target {{ perf.target_pct }}%),
+      and {{ m.failure_pct|floatformat:1 }}% failed (limit {{ perf.max_failure_pct }}%). See the slowest answers and failures below.</p>
+  {% else %}
+    <h2>No questions in this period</h2>
+    <p>Ask something on the chat page, or pick a longer period.</p>
+  {% endif %}
+</section>
+
+<section aria-labelledby="perf-numbers">
+  <h2 id="perf-numbers" class="visually-hidden">Numbers for {{ perf.window_label|lower }}</h2>
+  <ul class="usage-tiles">
+    <li class="card"><span class="usage-tiles__label">Questions</span><span class="usage-tiles__value">{{ m.total }}</span></li>
+    <li class="card"><span class="usage-tiles__label">Within {{ perf.threshold_s|floatformat:"-1" }} s</span><span class="usage-tiles__value">{% if m.within_target_pct is not None %}{{ m.within_target_pct|floatformat:1 }}%{% else %}–{% endif %}</span></li>
+    <li class="card"><span class="usage-tiles__label">Failures</span><span class="usage-tiles__value">{{ m.failures }}{% if m.failure_pct is not None %} <small>({{ m.failure_pct|floatformat:1 }}%)</small>{% endif %}</span></li>
+    <li class="card"><span class="usage-tiles__label">Average response</span><span class="usage-tiles__value">{% if m.avg_ms is not None %}{{ m.avg_ms|floatformat:0 }} ms{% else %}–{% endif %}</span></li>
+    <li class="card"><span class="usage-tiles__label">Median response</span><span class="usage-tiles__value">{% if m.median_ms is not None %}{{ m.median_ms|floatformat:0 }} ms{% else %}–{% endif %}</span></li>
+    <li class="card"><span class="usage-tiles__label">Slowest response</span><span class="usage-tiles__value">{% if m.max_ms is not None %}{{ m.max_ms }} ms{% else %}–{% endif %}</span></li>
+  </ul>
+</section>
+{% endwith %}
+
+<div class="perf-lists">
+  <section aria-labelledby="slow-title">
+    <h2 id="slow-title">Slowest answers</h2>
+    {% if perf.slowest %}
+      <div class="usage-table-wrap"><table class="usage-table">
+        <thead><tr><th scope="col">Time</th><th scope="col">Question</th><th scope="col">Response</th><th scope="col">Outcome</th></tr></thead>
+        <tbody>
+          {% for log in perf.slowest %}
+            <tr>
+              <td class="usage-table__time">{{ log.created_at|date:"M j, H:i" }}</td>
+              <td class="usage-table__question">{{ log.question|default:"–"|truncatechars:90 }}</td>
+              <td>{{ log.latency_ms }} ms{% if log.latency_ms > perf.threshold_ms %} <span class="perf-slow">slow</span>{% endif %}</td>
+              <td>{{ log.get_status_display }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+    {% else %}<p class="muted">Nothing in this period.</p>{% endif %}
+  </section>
+
+  <section aria-labelledby="fail-title">
+    <h2 id="fail-title">Recent failures</h2>
+    {% if perf.recent_failures %}
+      <div class="usage-table-wrap"><table class="usage-table">
+        <thead><tr><th scope="col">Time</th><th scope="col">Question</th><th scope="col">Response</th></tr></thead>
+        <tbody>
+          {% for log in perf.recent_failures %}
+            <tr>
+              <td class="usage-table__time">{{ log.created_at|date:"M j, H:i" }}</td>
+              <td class="usage-table__question">{{ log.question|default:"–"|truncatechars:90 }}</td>
+              <td>{{ log.latency_ms }} ms</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+    {% else %}<p class="muted">No failures in this period.</p>{% endif %}
+  </section>
+</div>
+
+<p class="muted perf-more">
+  More detail: <a href="{{ usage_url }}?outcome=error">all failures in the usage logs</a> ·
+  <a href="{{ usage_url }}?sort=-response">all questions, slowest first</a> ·
+  <a href="{{ admin_url }}">admin version of this view</a>
+</p>
+
+<style>
+  .perf-windows { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1rem; }
+  .perf-status { margin: 0 0 1rem; border-left-width: 6px; }
+  .perf-status h2 { margin: 0 0 .25rem; font-size: 1.3rem; }
+  .perf-status p { margin: 0; }
+  .perf-status--ok { border-left-color: var(--primary); background: var(--ok-bg); }
+  .perf-status--ok h2 { color: var(--ok-ink); }
+  .perf-status--attention { border-left-color: var(--warn-ink); background: var(--warn-bg); }
+  .perf-status--attention h2 { color: var(--warn-ink); }
+  .perf .usage-tiles__value small { font-size: .55em; color: var(--muted); font-weight: 400; }
+  .perf-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(26rem, 1fr)); gap: 1rem 1.5rem; }
+  .perf-lists h2 { font-size: 1.2rem; }
+  .perf-slow { display: inline-block; padding: 0 .4rem; border-radius: .3rem; background: var(--warn-bg); color: var(--warn-ink); font-size: .8rem; font-weight: 700; }
+  .perf-more { margin-top: 1.5rem; }
+</style>
+{% endblock %}

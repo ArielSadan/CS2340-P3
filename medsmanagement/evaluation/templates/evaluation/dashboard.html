@@ -1,69 +1,52 @@
+{% extends "home/base.html" %}
+{% comment %}
+  Story #9: accuracy test results. Uses the site layout (home/base.html) for the
+  menu, Staff tools bar and theme; the styles below only apply inside .eval.
+{% endcomment %}
+{% block title %}Accuracy tests{% endblock %}
+{% block page_class %}page--wide{% endblock %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>RAG Accuracy Evaluation</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f5f7fb;
-            color: #1f2937;
-            margin: 0;
-            padding: 35px;
-        }
-        main {
-            max-width: 1200px;
-            margin: auto;
-        }
-        .card {
-            background: white;
-            border-radius: 10px;
-            padding: 22px;
-            margin: 20px 0;
-            border: 1px solid #e5e7eb;
-        }
-        .stats {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 15px;
-        }
-        .stat {
-            background: #eff6ff;
-            padding: 20px;
-            border-radius: 8px;
-        }
-        .stat strong {
-            font-size: 28px;
-            display: block;
-            margin-top: 8px;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-        th, td {
-            padding: 12px;
-            text-align: left;
-            border-bottom: 1px solid #e5e7eb;
-            vertical-align: top;
-        }
-        th { background: #f3f4f6; }
-        .pass { color: #15803d; font-weight: bold; }
-        .fail { color: #b91c1c; font-weight: bold; }
-        details { margin-top: 10px; }
-        summary { cursor: pointer; color: #2563eb; }
-        .answer {
-            white-space: pre-wrap;
-            line-height: 1.5;
-        }
-        a { color: #2563eb; }
-        .scroll { overflow-x: auto; }
-    </style>
-</head>
-<body>
-<main>
+{% block head %}
+<style>
+    .eval .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+        gap: 1rem;
+        margin: 1rem 0;
+    }
+    .eval .stat {
+        background: var(--surface);
+        border: 2px solid var(--line);
+        padding: 1.1rem 1.25rem;
+        border-radius: .9rem;
+        color: var(--muted);
+    }
+    .eval .stat strong {
+        font-size: 1.75rem;
+        display: block;
+        margin-top: .4rem;
+        color: var(--ink);
+    }
+    .eval .card { margin: 1.25rem 0; }
+    .eval table { width: 100%; border-collapse: collapse; }
+    .eval th, .eval td {
+        padding: .75rem;
+        text-align: left;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+    }
+    .eval th { background: var(--bg); }
+    .eval .pass { color: var(--ok-ink); font-weight: 700; }
+    .eval .fail { color: var(--bad-ink); font-weight: 700; }
+    .eval details { margin-top: .6rem; }
+    .eval summary { cursor: pointer; color: var(--primary); font-weight: 700; }
+    .eval .answer { white-space: pre-wrap; line-height: 1.5; }
+    .eval .scroll { overflow-x: auto; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="eval">
     <h1>RAG Accuracy Evaluation</h1>
     <p>Golden test set results for the medication chatbot.</p>
 
@@ -211,6 +194,5 @@
             </table>
         </div>
     {% endif %}
-</main>
-</body>
-</html>
+</div>
+{% endblock %}

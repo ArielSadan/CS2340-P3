@@ -35,7 +35,8 @@
   <h2 id="more-title">Also useful</h2>
   <ul>
     <li><a href="{% url 'chat:page' %}">Ask a question</a> — the chatbot as patients see it (stories #1 to #4).</li>
-    {% if show_admin %}<li><a href="{% url 'admin:index' %}">Django admin</a> — documents, users and raw records.</li>{% endif %}
+    {% if show_admin %}<li><a href="{% url 'admin:chat_querylog_changelist' %}">Performance in the Django admin</a> — the original admin version of the performance view.</li>
+    <li><a href="{% url 'admin:index' %}">Django admin</a> — documents, users and raw records.</li>{% endif %}
   </ul>
 </section>
 {% endblock %}

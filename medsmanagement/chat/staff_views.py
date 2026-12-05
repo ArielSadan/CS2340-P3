@@ -1,3 +1,4 @@
+
 from django.conf import settings
 from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import PermissionDenied
@@ -7,11 +8,13 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
 from .models import Document, DocumentChunk
+from .services.performance import performance_summary
 from .services.usage import usage_summary
 from .usage_views import can_view_usage_logs
 
 
 def _latest_evaluation():
+    """Most recent accuracy run, or None. Read-only; tolerant if the app is missing."""
     try:
         from evaluation.models import EvaluationRun
         return EvaluationRun.objects.order_by("-created_at").first()
@@ -20,6 +23,7 @@ def _latest_evaluation():
 
 
 def tools_for(user):
+    """The staff tools this user may open, in the order they are used in a demo."""
     usage = usage_summary() if can_view_usage_logs(user) else None
     run = _latest_evaluation()
     tools = [
@@ -34,7 +38,7 @@ def tools_for(user):
                 ("Documents", Document.objects.count()),
                 ("Searchable chunks", DocumentChunk.objects.count()),
             ],
-            "note": "Opens the developer page, which has its own layout.",
+            "note": "",
             "allowed": user.is_staff,
         },
         {
@@ -55,15 +59,16 @@ def tools_for(user):
             "key": "performance",
             "title": "Performance",
             "stories": "Story #10",
-            "description": "Failures, failure rate, average and slowest response times for the "
-                           "last 24 hours, 7 days or 30 days.",
-            "url": reverse("admin:chat_querylog_changelist"),
+            "description": "Is the chatbot fast and reliable enough? Response-time target, "
+                           "failures, failure rate, average and slowest answers for the last "
+                           "24 hours, 7 days or 30 days.",
+            "url": reverse("staff:performance"),
             "stats": [
                 ("Avg response, 7 days",
                  f"{usage['totals']['week_avg_ms']:.0f} ms" if usage and usage["totals"]["week_avg_ms"] is not None else "–"),
             ] if usage else [],
-            "note": "Opens in the Django admin. Use “View site” at the top to come back.",
-            "allowed": user.is_staff and user.has_perm("chat.view_querylog"),
+            "note": "",
+            "allowed": can_view_performance(user),
         },
         {
             "key": "accuracy",
@@ -75,7 +80,7 @@ def tools_for(user):
             "stats": [
                 ("Last run", f"{run.accuracy:.0f}% of {run.total}" if run else "Not run yet"),
             ],
-            "note": "Opens in its own layout. New runs: python manage.py run_evaluation",
+            "note": "New runs: python manage.py run_evaluation",
             "allowed": user.is_staff,
         },
     ]
@@ -92,4 +97,24 @@ def staff_home(request):
     return render(request, "chat/staff.html", {
         "tools": tools_for(request.user),
         "show_admin": request.user.is_staff,
+    })
+
+
+def can_view_performance(user):
+    """Same rule as the admin performance page: staff with permission to view query logs."""
+    return user.is_active and user.is_staff and user.has_perm("chat.view_querylog")
+
+
+@require_GET
+@never_cache
+def performance_page(request):
+    """Story #10 on the website: response-time target, failures and slowest answers."""
+    if not request.user.is_authenticated:
+        return redirect_to_login(request.get_full_path(), settings.LOGIN_URL)
+    if not can_view_performance(request.user):
+        raise PermissionDenied("Only administrators can view chatbot performance.")
+    return render(request, "chat/performance_site.html", {
+        "perf": performance_summary(request.GET.get("hours")),
+        "usage_url": reverse("chat:usage"),
+        "admin_url": reverse("admin:chat_querylog_changelist"),
     })

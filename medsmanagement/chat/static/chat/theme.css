@@ -1,5 +1,14 @@
-:root {
+/* MediGuide site theme: calm and light. Warm off-white surfaces, forest green as the
+   accent, blush only for small touches and gentle notices. Large, high-contrast text.
+   Loaded LAST by home/base.html for the layout, menu, edge pattern and shared styles.
+   The colours themselves are at the end of chat.css. Delete the <link> line to undo
+   the look (the colours stay).
+   Font: Atkinson Hyperlegible (already loaded by the site), designed by the
+   Braille Institute for readers with low vision. */
 
+:root {
+  /* The colours live at the end of chat.css, so pages that load only chat.css
+     (the developer pages) get the same light theme. */
   --edge-width: max(0px, calc((100vw - 50rem) / 2));
 }
 
@@ -48,6 +57,8 @@ body::after {
   -webkit-mask-image: linear-gradient(to left, #000 0%, rgba(0, 0, 0, .55) 35%, transparent 100%);
           mask-image: linear-gradient(to left, #000 0%, rgba(0, 0, 0, .55) 35%, transparent 100%);
 }
+/* Wide pages (usage logs, developer tools, accuracy tests). */
+.page.page--wide { max-width: 78rem; }
 /* Wider pages (usage logs, staff tools): keep the strips clear of the content. */
 body:has(.page--wide) { --edge-width: max(0px, calc((100vw - 80rem) / 2)); }
 @media (max-width: 60rem), (prefers-contrast: more), (forced-colors: active) {
