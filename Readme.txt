@@ -44,3 +44,21 @@ Everyone
 - Every request to POST /chat/api/chat/ includes a session_id (random for each page load), and the response returns session_id, status and latency_ms.
 - Log one row per question from the chat_api view in chat/views.py.
 - #10 and #12 need the same data, so I'd suggest the two of you share one QueryLog model instead of building two.
+
+#12 Usage logs (done)
+- Page on the website: /chat/usage/ ("Usage logs" in the site nav for administrators, also linked from the chat page
+  and the Developer tools nav). Uses the site layout and the site login (signed-out users go to /login/).
+- Who can see it: staff users with the "Can view usage log" permission (superusers have it). Everyone else gets 403
+  and doesn't see the nav link.
+- Summary: queries today, last 7 days, 7-day success rate, 7-day average response time, all-time total, and a
+  queries-per-day bar chart for the last 14 days (hover a bar for the count; "Show as table" for the numbers).
+- Log table: search question text, From/To date filter, outcome and intent filters, click a column header to sort
+  (click again to flip), 25 per page with Previous/Next. Filters and sort are kept while paging.
+- Stored per question (shared QueryLog model with #10): timestamp, question text, detected intent, sources returned,
+  response time, status (success = answered or off-topic; failure = error). No user, session_id, IP or answer is saved.
+  Logs live in the database, so they survive restarts.
+- The same data is also in Django admin (Chat > Usage logs), but the site page is the main one.
+- Code: chat/usage_views.py (page), chat/services/usage.py (filters + summary), chat/templates/chat/usage.html,
+  chat/static/chat/usage.css, chat/usage_admin.py (admin view). rag.answer_question() now detects intent before
+  retrieval so every outcome has one (ChatResult.intent). The chat page tells users their questions are saved.
+- Run `python manage.py migrate` (adds chat migration 0010). Tests: `python manage.py test chat.test_usage_logs`.

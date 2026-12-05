@@ -77,5 +77,5 @@ def chat_api(request):
         "response_style": result.response_style,
         "status": result.status,
         "sources": result.sources,
-        "latency_ms": result.latency_ms,
+        "latency_ms": latency_ms,
     })

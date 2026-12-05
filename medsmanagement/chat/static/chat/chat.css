@@ -216,3 +216,69 @@ textarea:focus-visible, button:focus-visible {
   color: var(--muted);
   font-size: 0.72rem;
 }
+
+/* ------------------------------------------------------------------
+   Chat page inside the shared site layout (home/base.html), with a
+   soft health-themed pattern (pills, hearts, bandages) around the edges.
+   The conversation column stays a plain, solid background so text is
+   as easy to read as before; the pattern only shows in the margins.
+   ------------------------------------------------------------------ */
+body.body--chat {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+}
+body.body--chat::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  /* Emoji pattern (pill, heart, bandage) drawn by the visitor's own emoji font. */
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180' font-size='26' font-family='Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif'><text x='14' y='44' transform='rotate%28-20 30 36%29'>%F0%9F%92%8A</text><text x='112' y='52'>%E2%9D%A4%EF%B8%8F</text><text x='46' y='140' transform='rotate%2825 62 130%29'>%F0%9F%A9%B9</text><text x='132' y='150' font-size='18'>%F0%9F%92%99</text><text x='92' y='104' font-size='16'>%F0%9F%92%8A</text></svg>");
+  background-size: 180px 180px;
+  opacity: .35;
+}
+.body--chat .site-nav { flex: none; }
+
+.page.page--chat {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 48rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+.page--chat .notices { flex: none; padding: .75rem 1rem 0; }
+.page--chat .chat {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+  max-width: none;
+  margin: 0;
+}
+
+.chat__header h1 { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.chat__badges { display: inline-flex; align-items: center; gap: .35rem; }
+.chat__badges svg { display: block; }
+
+/* Wide screens: frame the column so it reads as a calm card on the patterned page. */
+@media (min-width: 50rem) {
+  .page.page--chat {
+    border-left: 2px solid var(--line);
+    border-right: 2px solid var(--line);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  body.body--chat::before { opacity: .2; }
+}
+
+/* High-contrast preference: drop the decoration entirely. */
+@media (prefers-contrast: more), (forced-colors: active) {
+  body.body--chat::before { display: none; }
+  .chat__badges { display: none; }
+}
