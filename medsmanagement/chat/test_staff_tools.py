@@ -13,7 +13,7 @@ class StaffToolsTests(TestCase):
         response = self.client.get("/manage/")
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "home/base.html")
-        for url in [reverse("knowledge:developer"), reverse("chat:usage"),
+        for url in [reverse("knowledge:developer"), reverse("chat:usage"), reverse("staff:performance"),
                     reverse("admin:chat_querylog_changelist"), reverse("evaluation:dashboard")]:
             self.assertContains(response, f'href="{url}"')
 
@@ -21,7 +21,6 @@ class StaffToolsTests(TestCase):
         cases = {
             "/manage/knowledge/": reverse("knowledge:developer"),
             "/manage/usage/": reverse("chat:usage"),
-            "/manage/performance/": reverse("admin:chat_querylog_changelist"),
             "/manage/accuracy/": reverse("evaluation:dashboard"),
         }
         for short, target in cases.items():
@@ -55,4 +54,3 @@ class StaffToolsTests(TestCase):
         staff = User.objects.get(pk=staff.pk)  # clear the permission cache
         self.client.force_login(staff)
         self.assertContains(self.client.get("/manage/"), f'href="{reverse("chat:usage")}"')
-        
