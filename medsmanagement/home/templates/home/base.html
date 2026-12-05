@@ -46,7 +46,7 @@
           <a href="{{ usage_url }}"{% if request.path == usage_url %} aria-current="page"{% endif %}>Usage logs</a>
         {% endif %}
         {% if perms.chat.view_querylog %}
-          <a href="{% url 'admin:chat_querylog_changelist' %}">Performance</a>
+          {% url 'staff:performance' as perf_url %}<a href="{{ perf_url }}"{% if request.path == perf_url %} aria-current="page"{% endif %}>Performance</a>
         {% endif %}
         <a href="{% url 'evaluation:dashboard' %}"{% if request.path|slice:":12" == "/evaluation/" %} aria-current="page"{% endif %}>Accuracy tests</a>
       </nav>

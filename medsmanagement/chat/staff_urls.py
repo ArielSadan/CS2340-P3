@@ -1,3 +1,4 @@
+
 from django.urls import path
 from django.views.generic import RedirectView
 
@@ -14,6 +15,6 @@ urlpatterns = [
     path("", staff_views.staff_home, name="home"),
     path("knowledge/", _to("knowledge:developer"), name="knowledge"),
     path("usage/", _to("chat:usage"), name="usage"),
-    path("performance/", _to("admin:chat_querylog_changelist"), name="performance"),
+    path("performance/", staff_views.performance_page, name="performance"),  # story #10 page
     path("accuracy/", _to("evaluation:dashboard"), name="accuracy"),
 ]
